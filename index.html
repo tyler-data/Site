@@ -1004,7 +1004,14 @@ buildAccordion(document.getElementById("honors"), [
 /* Resume Assistant — password gate, same as the live site.
    Soft gate only: the password sits in this page's source, in-memory
    unlock for this visit, no storage. Change it in this one spot. */
-var ASSISTANT_CONFIG = { password: "TylerResume2026!" };
+var ASSISTANT_CONFIG = {
+  password: "TylerResume2026!",
+  /* Live assistant endpoint — public Cloudflare Worker proxying
+     OpenRouter. POST {messages:[{role,content}, ...]} and it answers
+     {reply: "..."} (or {error: "..."} with a 4xx/5xx). Not a secret:
+     the Worker holds the API key and locks by origin. */
+  endpoint: "https://resume-assistant.tylerjrogers-data.workers.dev/"
+};
 var gateForm = document.getElementById("gateForm");
 var gatePassword = document.getElementById("gatePassword");
 var gateError = document.getElementById("gateError");
@@ -1061,17 +1068,51 @@ lockBtn.addEventListener("click", function(){
   gateCard.style.display = "";
   gatePassword.focus();
 });
-/* typing indicator, then the answer from the same knowledge base */
+/* Conversation history for the live assistant — user/assistant turns,
+   most recent last. Only the last 8 are sent with each question. */
+var history = [];
+/* Typing indicator while the live assistant answers. The question goes
+   to the Worker endpoint with the recent conversation; on ANY failure
+   (network error, non-200, error payload, ~30s timeout) it falls back
+   to the local keyword engine above, so the chat never dead-ends. */
 function respond(q){
   var t = document.createElement("div");
   t.className = "msg bot typing";
   t.setAttribute("aria-hidden", "true");
   t.innerHTML = "<i></i><i></i><i></i>";
   chatLog.appendChild(t); chatLog.scrollTop = chatLog.scrollHeight;
-  setTimeout(function(){
+  history.push({role:"user", content:q});
+  var finished = false;
+  function finish(text){
+    if (finished) return;
+    finished = true;
     if (t.parentNode) t.parentNode.removeChild(t);
-    addMsg(answer(q), "bot");
-  }, motionOn ? 650 : 60);
+    addMsg(text, "bot");
+    history.push({role:"assistant", content:text});
+    if (history.length > 40) history.splice(0, history.length - 40);
+  }
+  function fallback(){ finish(answer(q)); }
+  if (typeof fetch !== "function"){ fallback(); return; }
+  var controller = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (controller) controller.abort(); }, 30000);
+  fetch(ASSISTANT_CONFIG.endpoint, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({messages: history.slice(-8)}),
+    signal: controller ? controller.signal : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(data){
+      clearTimeout(timer);
+      if (r.ok && data && typeof data.reply === "string" && data.reply.trim()){
+        finish(data.reply);
+      } else {
+        fallback();
+      }
+    });
+  }).catch(function(){
+    clearTimeout(timer);
+    fallback();
+  });
 }
 ["What is Tyler's current role?","What are his strongest technical skills?","Tell me about his work at Solvenna","What projects has he built at Kona Labs?","Where did he go to college?","How does he build AI agents?"].forEach(function(q){
   var b = document.createElement("button"); b.type = "button"; b.textContent = q;
