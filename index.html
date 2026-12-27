@@ -211,6 +211,20 @@
       .life-card p{margin:0;color:var(--ink2);font-size:15.5px}
       .life-card.wide{grid-column:1/-1}
 
+      /* ---------- Kona Fi stats summary card ---------- */
+      .kona-stats{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+      .kona-stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+      .kona-stat .klabel{color:var(--ink3);font-weight:550}
+      .kona-stat .kval{font-weight:650;color:var(--ink);text-align:right}
+      .kona-bar{height:8px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin:1px 0 3px}
+      .kona-bar-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .6s ease}
+      @media (prefers-reduced-motion: reduce){ .kona-bar-fill{transition:none} }
+      .kona-note{color:var(--ink2);font-size:14.5px;margin-top:12px}
+      .kona-updated{color:var(--ink3);font-size:13px;margin-top:10px}
+      .kona-link{margin-top:10px;font-weight:650;font-size:15px}
+      .kona-link a{text-decoration:none}
+      .kona-link a:hover{text-decoration:underline}
+
       /* ---------- where I've lived map ---------- */
       .lived{margin:6px 0 26px}
       .lived h4{font-family:Georgia,serif;font-size:21px;font-weight:600;margin:0 0 4px}
@@ -703,6 +717,20 @@
           <div class="life-card">
             <h3>Kona</h3>
             <p>My Shiba Inu and the namesake of Kona Labs. Smart, stubborn, and entirely convinced every system in the house exists for him. He's not wrong.</p>
+          </div>
+          <div class="life-card kona-card">
+            <h3>Kona, live from his collar</h3>
+            <p id="konaBreed">Shiba Inu · tracked by his Fi collar</p>
+            <div class="kona-stats" id="konaStats" hidden>
+              <div class="kona-stat"><span class="klabel">Steps today</span><span class="kval" id="konaStepsToday">—</span></div>
+              <div class="kona-bar" aria-hidden="true"><div class="kona-bar-fill" id="konaStepsBar"></div></div>
+              <div class="kona-stat"><span class="klabel">Steps this week</span><span class="kval" id="konaStepsWeek">—</span></div>
+              <div class="kona-stat"><span class="klabel">Sleep last night</span><span class="kval" id="konaSleep">—</span></div>
+              <div class="kona-stat"><span class="klabel">Collar battery</span><span class="kval" id="konaBattery">—</span></div>
+            </div>
+            <p class="kona-note" id="konaNote">Loading his latest numbers…</p>
+            <p class="kona-updated" id="konaUpdated" hidden></p>
+            <p class="kona-link"><a href="https://tyler-data.github.io/fi-stats/" target="_blank" rel="noopener">See Kona's full stats ↗</a></p>
           </div>
           <div class="life-card">
             <h3>Privacy-first tinkerer</h3>
@@ -1298,6 +1326,81 @@
 
       window.addEventListener('hashchange', applyRoute);
       applyRoute();
+    })();
+    </script>
+
+    <script>
+    (function(){
+      "use strict";
+      /* Kona summary card: reads the live stats file published by the
+         fi-stats repo (refreshed by GitHub Actions every 6 hours).
+         The file carries activity, sleep, and battery only — no
+         location data. If the fetch fails, the card keeps its link
+         and shows no numbers rather than stale or invented ones. */
+      var STATS_URL = 'https://tyler-data.github.io/fi-stats/kona-stats.json';
+      var note = document.getElementById('konaNote');
+      var statsBox = document.getElementById('konaStats');
+      if(!note || !statsBox) return;
+
+      function fail(){
+        note.hidden = false;
+        note.textContent = "Live stats aren't loading right now — the full page has his latest numbers.";
+      }
+      function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+      function setText(id, text){
+        var el = document.getElementById(id);
+        if(el) el.textContent = text;
+      }
+
+      if(!window.fetch){ fail(); return; }
+      fetch(STATS_URL, {cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('stats fetch failed');
+        return r.json();
+      }).then(function(d){
+        var profile = d.profile || {};
+        var activity = d.activity || {};
+        var daily = activity.daily || {};
+        var weekly = activity.weekly || {};
+        var sleepDaily = (d.sleep && d.sleep.daily) || {};
+        var device = d.device || {};
+
+        if(typeof daily.totalSteps !== 'number' && typeof weekly.totalSteps !== 'number'){ fail(); return; }
+
+        var breedBits = [];
+        if(profile.breed) breedBits.push(profile.breed);
+        if(device.model) breedBits.push(device.model + ' collar');
+        if(breedBits.length) setText('konaBreed', breedBits.join(' · '));
+
+        if(typeof daily.totalSteps === 'number'){
+          var todayText = fmt(daily.totalSteps) + ' steps';
+          if(typeof daily.stepGoal === 'number' && daily.stepGoal > 0){
+            todayText += ' of ' + fmt(daily.stepGoal) + ' goal';
+            var bar = document.getElementById('konaStepsBar');
+            if(bar) bar.style.width = Math.min(100, Math.round(daily.totalSteps / daily.stepGoal * 100)) + '%';
+          }
+          setText('konaStepsToday', todayText);
+        }
+        if(typeof weekly.totalSteps === 'number') setText('konaStepsWeek', fmt(weekly.totalSteps) + ' steps');
+        if(typeof sleepDaily.sleepSecondsTotal === 'number'){
+          var hrs = sleepDaily.sleepSecondsTotal / 3600;
+          setText('konaSleep', (Math.round(hrs * 10) / 10) + ' hrs');
+        }
+        if(typeof device.battery_percent === 'number') setText('konaBattery', Math.round(device.battery_percent) + '%');
+
+        if(d.pulled_at){
+          var when = new Date(d.pulled_at);
+          if(!isNaN(when.getTime())){
+            var upd = document.getElementById('konaUpdated');
+            if(upd){
+              upd.textContent = 'Updated ' + when.toLocaleString('en-US', {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+              upd.hidden = false;
+            }
+          }
+        }
+
+        statsBox.hidden = false;
+        note.hidden = true;
+      }).catch(fail);
     })();
     </script>
 
