@@ -53,10 +53,10 @@
       .topnav nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
       .topnav a{
         color:var(--ink2);text-decoration:none;font-size:15px;font-weight:550;
-        padding:8px 12px;border-radius:9px;min-height:36px;display:inline-flex;align-items:center;
+        padding:8px 12px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center;
       }
       .topnav a:hover{color:var(--ink);background:var(--surface2)}
-      .topnav a.active{color:var(--ink);background:var(--surface2)}
+      .topnav a.active{color:var(--accent);background:var(--accent-soft)}
       .topnav .brand{font-family:Georgia,serif;font-size:17px;color:var(--ink);padding-left:0;font-weight:600}
       .topnav .brand:hover{background:none}
 
@@ -317,6 +317,80 @@
         background:var(--surface);color:var(--ink);font-size:15.5px;font-family:inherit;
       }
       .chat-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+      /* ---------- v7: pop + mobile pass ---------- */
+      html,body{overflow-x:clip}
+      ::selection{background:var(--accent-soft)}
+      img{max-width:100%}
+
+      /* hero: bigger type, gradient accent moment */
+      .hero{position:relative;padding:76px 0 20px}
+      .hero::before{
+        content:"";position:absolute;inset:-34px -16px -12px;z-index:-1;pointer-events:none;
+        background:
+          radial-gradient(560px 280px at 10% 0%, color-mix(in srgb,var(--accent) 20%, transparent), transparent 70%),
+          radial-gradient(420px 240px at 90% 8%, color-mix(in srgb,var(--good) 12%, transparent), transparent 70%);
+      }
+      .hero h1{font-size:clamp(46px,8.5vw,78px);font-weight:700;letter-spacing:-.015em}
+      .hero h1::after{
+        content:"";display:block;width:72px;height:6px;border-radius:99px;margin-top:18px;
+        background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 30%, transparent));
+      }
+      .hero .role b{color:var(--accent)}
+      .btn.solid{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 78%,#000));border-color:transparent}
+      .btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,filter .18s ease}
+      @media (hover:hover){
+        .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+        .proj,.repo,.life-card,.gcard{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+        .proj:hover,.repo:hover,.life-card:hover,.gcard:hover{transform:translateY(-3px)}
+      }
+
+      /* section headers: oversized accent numbers */
+      .sec-head{border-bottom:3px solid var(--ink);align-items:center}
+      .sec-head .num{font-family:Georgia,serif;font-size:clamp(34px,5.5vw,48px);font-weight:700;color:var(--accent);line-height:1;letter-spacing:0}
+      .sec-head h2{letter-spacing:-.01em}
+
+      /* scroll reveal — class added by JS only, so no-JS keeps content visible */
+      .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+      .reveal.in{opacity:1;transform:none}
+      @media (prefers-reduced-motion: reduce){
+        .reveal{opacity:1;transform:none;transition:none}
+        .btn,.proj,.repo,.life-card,.gcard{transition:none}
+        .btn:hover,.proj:hover,.repo:hover,.life-card:hover,.gcard:hover{transform:none}
+      }
+
+      /* 16px form text stops iOS focus zoom */
+      .contact-form input,.contact-form select,.contact-form textarea,
+      .gate-form input,.chat-form input{font-size:16px}
+      .draft-note{color:var(--ink3);font-size:13.5px;margin:2px 0 0}
+
+      /* ---------- mobile (<=700px) ---------- */
+      @media (max-width:700px){
+        .wrap{padding:0 16px}
+        .topnav .wrap{flex-wrap:wrap;height:auto;padding-top:6px;padding-bottom:6px;row-gap:2px}
+        .topnav .brand{font-size:16px}
+        .topnav nav{margin-left:0;width:100%;flex-wrap:wrap;gap:2px}
+        .topnav a{font-size:14px;padding:8px 9px}
+        .hero{padding:48px 0 12px}
+        .hero-actions .btn{flex:1 1 auto;justify-content:center}
+        section{padding:44px 0 8px;scroll-margin-top:96px}
+        .proj-grid,.repo-grid,.life-grid{grid-template-columns:1fr}
+        .gallery{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))}
+        .picker-row select{font-size:16px}
+        .viz-panel{width:calc(100vw - 16px);max-height:calc(100dvh - 16px - max(env(safe-area-inset-bottom,0px),0px));border-radius:13px}
+        .viewer-meta{padding:10px 12px}
+        .viewer-meta .count{margin-left:0}
+        .url-pill{flex:1 1 100%}
+        .viewer-actions{width:100%}
+        .viewer-actions .vbtn{flex:1 1 auto;justify-content:center}
+        .msg{max-width:94%}
+        .chat-log{max-height:46vh}
+        .assistant-page{padding:36px 16px 32px}
+        .gate-card,.chat-card{padding:18px}
+        .form-actions .btn{flex:1 1 auto;justify-content:center}
+        .contact-links .btn{flex:1 1 100%;justify-content:center}
+        footer.site{margin-top:44px}
+      }
     </style>
   </head>
   <body>
@@ -737,8 +811,12 @@
             <p>Linux on the laptop, Proton over Google wherever I can, and a home setup I've rebuilt more times than I'll admit. I like owning my stack — the same instinct I bring to data.</p>
           </div>
           <div class="life-card">
-            <h3>Competitive at heart</h3>
-            <p>Valorant as a Neon main, working on calm aim and first-bullet discipline. Same lesson as data ops: panic is expensive, process wins rounds.</p>
+            <h3>Gaming, lifelong</h3>
+            <p>I've been playing games since I was a kid — it's the longest-running thread in my life outside of family. These days it's how I unwind after work and how I stay connected to people; my girlfriend is my regular duo partner. Lately that's often Valorant, but the point was never one title — it's the playing itself.</p>
+          </div>
+          <div class="life-card">
+            <h3>On skis in winter</h3>
+            <p>Winter means getting on skis — Northeast mountains and family trips through upstate New York, Vermont, and New Hampshire. Cold air, long drives, and a lodge at the end of it: the best reset I know.</p>
           </div>
           <div class="life-card">
             <h3>Lab-notebook builder</h3>
@@ -754,7 +832,6 @@
       <!-- ================= CONTACT ================= -->
       <section id="contact">
         <div class="sec-head"><span class="num">03</span><h2>Contact</h2></div>
-        <p class="sec-sub">Director role, consulting problem, or an agent you wish existed — write it up here. The button drafts your message and copies it to your clipboard, ready to paste into email or LinkedIn. Based in NYC · Eastern Time · replies personally.</p>
 
         <form class="contact-form" id="contactForm">
           <label for="fName">Your name</label>
@@ -773,15 +850,13 @@
             <button type="submit" class="btn solid">Draft + copy message</button>
             <button type="button" class="btn" id="clearBtn">Clear</button>
           </div>
+          <p class="draft-note">Drafts and copies your message — nothing is sent from this page.</p>
           <p id="copyStatus" role="status"></p>
         </form>
 
         <div class="contact-links">
           <a class="btn" href="https://www.linkedin.com/in/tyler-data/" target="_blank" rel="noopener">LinkedIn — tyler-data ↗</a>
           <a class="btn" href="mailto:tylerjrogers.data@gmail.com">Email — tylerjrogers.data@gmail.com</a>
-          <a class="btn" href="https://github.com/tyler-data" target="_blank" rel="noopener">GitHub — @tyler-data ↗</a>
-          <a class="btn" href="https://public.tableau.com/app/profile/tylerjrogers/vizzes" target="_blank" rel="noopener">Tableau Public — tylerjrogers ↗</a>
-          <a class="btn" href="https://tyler-data.github.io/Site/" target="_blank" rel="noopener">Live site ↗</a>
         </div>
 
         <footer class="site">
@@ -1067,6 +1142,23 @@
       document.getElementById('clearBtn').addEventListener('click', function(){
         form.reset(); status.textContent = '';
       });
+
+      /* ---------- scroll reveal ----------
+         Only non-interactive blocks are revealed, and a timed fallback
+         guarantees nothing stays hidden if the observer never fires. */
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if('IntersectionObserver' in window && !reduceMotion){
+        var revealEls = document.querySelectorAll('.sec-head,.subhead,.job,.proj,.life-card,.sec-sub,.skills,.pipeline,.edu-row');
+        var rio = new IntersectionObserver(function(entries){
+          entries.forEach(function(en){
+            if(en.isIntersecting){ en.target.classList.add('in'); rio.unobserve(en.target); }
+          });
+        }, {threshold:0.06, rootMargin:'0px 0px -4% 0px'});
+        Array.prototype.forEach.call(revealEls, function(el){ el.classList.add('reveal'); rio.observe(el); });
+        setTimeout(function(){
+          Array.prototype.forEach.call(revealEls, function(el){ el.classList.add('in'); });
+        }, 1600);
+      }
     })();
     </script>
 
