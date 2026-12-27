@@ -18,6 +18,7 @@
   --on-accent:#131503;
   --dark:#09090B; --dark2:#101014;
   --radius:16px;
+  --card-pad:20px; --card-radius:16px; --card-border:1.5px solid var(--line); --motif-h:132px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
@@ -123,16 +124,17 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 .dash-select{width:100%;min-height:52px;padding:12px 46px 12px 16px;border-radius:12px;border:1.5px solid var(--line);background-color:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%23B9F24B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center;transition:border-color .2s}
 .dash-select:hover{border-color:var(--cobalt)}
 .dash-select option{background:var(--card);color:var(--ink)}
-.viewer{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden}
-.viewer-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.viewer{border:var(--card-border);border-radius:var(--card-radius);background:var(--card);overflow:hidden}
+.viewer-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px var(--card-pad);border-bottom:1px solid var(--line)}
 .viewer-head b{font-size:16px}
 .viewer-head a{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--cobalt);text-decoration:none;padding:8px 4px}
-.viewer-frame{position:relative;width:100%;background:#fff;overflow:hidden;line-height:0}
-.viewer-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;overflow:hidden;background:#fff}
+.viewer-frame{position:relative;width:100%;max-width:100%;background:#fff;overflow:hidden;line-height:0;height:clamp(420px,74vh,860px)}
+.viewer-frame iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0;display:block;overflow:hidden;background:#fff}
+@media(max-width:760px){.viewer-frame{height:clamp(340px,68vh,620px)}}
 .viewer-empty{padding:44px 20px;text-align:center;color:var(--muted)}
-.repo-grid{display:grid;gap:14px}
+.repo-grid{display:grid;gap:16px;align-items:stretch}
 @media(min-width:760px){.repo-grid{grid-template-columns:repeat(3,1fr)}}
-.repo{border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--card);text-decoration:none;display:flex;flex-direction:column;gap:7px}
+.repo{border:var(--card-border);border-radius:var(--card-radius);padding:var(--card-pad);background:var(--card);text-decoration:none;display:flex;flex-direction:column;gap:7px;height:100%;min-height:168px}
 .repo h4{margin:0;font-size:17px}
 .repo h4 span{color:var(--cobalt)}
 .repo p{margin:0;color:var(--ink2);font-size:14px;flex:1}
@@ -140,33 +142,34 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 .repo .meta i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 
 /* life */
-.life-grid{display:grid;gap:16px}
+.life-grid{display:grid;gap:16px;align-items:stretch}
 @media(min-width:900px){.life-grid{grid-template-columns:1fr 1fr}}
-.life-card{border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--card);margin:0}
-.life-card img{width:100%;height:250px;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.life-card:hover img{transform:scale(1.045)}
-.life-card figcaption{padding:16px 18px}
+.life-card{border:var(--card-border);border-radius:var(--card-radius);overflow:hidden;background:var(--card);margin:0;height:100%;min-height:100%;display:flex;flex-direction:column}
+.life-card>img{width:100%;height:240px;flex:0 0 240px;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.life-card:hover>img{transform:scale(1.045)}
+.life-card figcaption{padding:var(--card-pad);flex:1;display:flex;flex-direction:column}
 .life-card figcaption b{font-size:18px}
 .life-card figcaption p{margin:4px 0 0;color:var(--ink2);font-size:15px}
-.life-item{border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--card)}
+.life-item{border:var(--card-border);border-radius:var(--card-radius);padding:var(--card-pad);background:var(--card);height:100%;min-height:100%;display:flex;flex-direction:column}
 .life-item h3{margin:0 0 4px;font-size:18px}
 .life-item p{margin:0;color:var(--ink2);font-size:15px}
-.game-art{display:block;width:100%;height:auto;margin:2px 0 14px;color:var(--cobalt)}
-.controller-art{width:188px;max-width:64%;margin:6px auto 16px}
+.game-art{display:flex;align-items:center;justify-content:center;width:100%;height:var(--motif-h);flex:0 0 var(--motif-h);margin:2px 0 14px;color:var(--cobalt)}
+svg.game-art{display:block}
+.controller-art{width:188px;max-width:64%;margin-left:auto;margin-right:auto}
 .ski-art{margin:4px 0 14px}
-.game-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.game-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
 .game-chip{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.02em;border:1px solid var(--line);padding:7px 10px;border-radius:999px;background:var(--paper);color:var(--ink2)}
 .game-chip b{color:var(--cobalt);font-weight:600}
-/* Kona — compact card, same column + visual weight as the gaming/skiing cards */
-.life-grid{align-items:start}
-.kona-compact{display:flex;gap:16px;padding:16px 18px;align-items:flex-start}
-.kona-compact img{width:112px;height:112px;min-height:0;flex:0 0 112px;border-radius:14px;object-fit:cover;object-position:50% 22%}
-.kona-compact:hover img{transform:scale(1.03)}
+/* Kona — compact inner layout, but the outer card matches the Life
+   grid exactly: same padding, radius, border, stretch + row height */
+.kona-compact{display:flex;flex-direction:row;gap:16px;padding:var(--card-pad);align-items:stretch}
+.kona-compact>img{width:132px;height:auto;min-height:100%;flex:0 0 132px;border-radius:12px;object-fit:cover;object-position:50% 22%}
+.kona-compact:hover>img{transform:scale(1.03)}
 .kona-compact figcaption{padding:0;flex:1;min-width:0}
 .kona-compact figcaption p{font-size:14px;line-height:1.45}
 .kona-compact .kona-note{font-size:12.5px;margin-top:8px}
-.kona-compact .kona-full-link{margin-top:6px;font-size:14px}
-@media(max-width:480px){.kona-compact{gap:12px;padding:14px}.kona-compact img{width:96px;height:96px;flex-basis:96px}}
+.kona-compact .kona-full-link{margin-top:auto;padding-top:6px;font-size:14px}
+@media(max-width:480px){.kona-compact{gap:12px}.kona-compact>img{width:104px;flex-basis:104px}}
 
 /* resume — cascading accordion (expandable rows, as on the live site) */
 .resume-head{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:6px}
@@ -179,8 +182,8 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 .cascade-tools{display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
 .cascade-tools .hint{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-right:4px}
 .mini-btn{min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
-.role{border:1.5px solid var(--line);border-radius:var(--radius);background:var(--card);margin-bottom:10px;overflow:hidden}
-.role>button{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px 14px;text-align:left;background:none;border:0;padding:17px 18px;cursor:pointer;font-family:inherit;color:var(--ink);min-height:56px;align-items:center}
+.role{border:var(--card-border);border-radius:var(--card-radius);background:var(--card);margin-bottom:12px;overflow:hidden}
+.role>button{width:100%;display:grid;grid-template-columns:1fr auto;gap:6px 14px;text-align:left;background:none;border:0;padding:18px var(--card-pad);cursor:pointer;font-family:inherit;color:var(--ink);min-height:56px;align-items:center}
 .role>button h3,.role>button h4{margin:0;font-size:18px;letter-spacing:-.01em;grid-column:1;grid-row:1;min-width:0}
 .role>button .co{color:var(--cobalt);font-weight:700}
 .role>button .org{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cobalt);margin-bottom:3px}
@@ -191,14 +194,14 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 .role-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.34,1.3,.64,1)}
 .role.open .role-body{grid-template-rows:1fr}
 .role-body>div{overflow:hidden}
-.role-body ul{margin:0;padding:2px 20px 20px 38px;color:var(--ink2);font-size:15px}
+.role-body ul{margin:0;padding:2px var(--card-pad) var(--card-pad) 38px;color:var(--ink2);font-size:15px}
 .role-body li{margin:7px 0}
 .skills{display:flex;flex-wrap:wrap;gap:8px}
 .skill{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600}
 .pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .pipeline .stage{background:var(--cobalt);color:var(--on-accent);font-weight:800;border-radius:999px;padding:9px 16px;font-size:14px}
 .pipeline .arr{color:var(--cobalt);font-weight:900}
-.edu{border:1.5px dashed var(--line);border-radius:var(--radius);padding:18px;background:var(--cobalt-soft)}
+.edu{border:1.5px dashed var(--line);border-radius:var(--card-radius);padding:var(--card-pad);background:var(--cobalt-soft);min-height:100%}
 .edu h3{margin:0 0 4px;font-size:18px}
 .edu p{margin:0;color:var(--ink2)}
 
@@ -213,7 +216,7 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 .kona-note{color:var(--muted);font-size:13.5px}
 
 /* assistant */
-.assist-box{border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:24px;max-width:760px}
+.assist-box{border:var(--card-border);border-radius:var(--card-radius);background:var(--card);padding:var(--card-pad);max-width:760px}
 .assist-box label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
 .assist-box input[type="password"],.assist-box input[type="text"]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--paper);color:var(--ink);font:inherit;min-height:48px}
 .chatlog{display:grid;gap:10px;margin:16px 0;max-height:340px;overflow:auto}
@@ -271,13 +274,13 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 body.chat-open{overflow:hidden}
 
 /* contact */
-.contact-box{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:grid}
+.contact-box{border:var(--card-border);border-radius:var(--card-radius);overflow:hidden;display:grid}
 @media(min-width:900px){.contact-box{grid-template-columns:1fr 1fr}}
-.contact-left{padding:28px;background:var(--cobalt);color:var(--on-accent);position:relative;overflow:hidden}
+.contact-left{padding:var(--card-pad);background:var(--cobalt);color:var(--on-accent);position:relative;overflow:hidden}
 .contact-left h2{font-size:clamp(32px,5vw,50px);line-height:.95;margin:0 0 14px;letter-spacing:-.03em;text-transform:uppercase}
 .contact-left a{color:var(--on-accent);font-weight:700}
 .contact-left p{color:rgba(19,21,3,.74)}
-.contact-form{padding:24px;background:var(--card)}
+.contact-form{padding:var(--card-pad);background:var(--card)}
 .contact-form label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 .contact-form label:first-child{margin-top:0}
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--paper);color:var(--ink);font:inherit;min-height:48px}
@@ -410,7 +413,7 @@ html.motion-off h1.name .ch{transform:none;opacity:1}
     </div>
     <div class="viewer reveal">
       <div class="viewer-head"><b id="viewerTitle">Pick a dashboard to load it here</b><a id="viewerLink" href="https://public.tableau.com/app/profile/tyler.rogers" target="_blank" rel="noopener" hidden>Open live viz ↗</a></div>
-      <div class="viewer-frame" id="viewerFrame" style="aspect-ratio:16/10"><div class="viewer-empty">Nothing loaded yet — choose a dashboard from the dropdown above.</div></div>
+      <div class="viewer-frame" id="viewerFrame"><div class="viewer-empty">Nothing loaded yet — choose a dashboard from the dropdown above.</div></div>
     </div>
     <p class="reveal mono" style="margin-top:10px;font-size:12px;color:var(--muted)">Hosted on Tableau Public.</p>
     <p class="reveal" style="margin-top:6px"><a href="https://public.tableau.com/app/profile/tyler.rogers" target="_blank" rel="noopener" style="color:var(--cobalt);font-weight:700">Full portfolio on Tableau Public ↗</a></p>
@@ -473,7 +476,7 @@ html.motion-off h1.name .ch{transform:none;opacity:1}
         <input id="fName" type="text" placeholder="e.g. Alex from Acme" autocomplete="name">
         <label for="fType">What's this about?</label>
         <select id="fType">
-          <option>Director / full-time role</option><option>Kona Labs / Consulting</option><option>AI agent build</option><option>Dashboard / data help</option><option>Just saying hello</option>
+          <option>Kona Labs Consulting</option><option>Job Opportunity</option><option>Just Saying Hello</option><option>Other</option>
         </select>
         <label for="fMsg">Message</label>
         <textarea id="fMsg" placeholder="What are you trying to build, fix, or automate?"></textarea>
@@ -783,11 +786,34 @@ var VIZZES = [
 ];
 var dashSelect = document.getElementById("dashSelect"), vFrame = document.getElementById("viewerFrame"),
     vTitle = document.getElementById("viewerTitle"), vLink = document.getElementById("viewerLink");
-function loadViz(v){
-  var url = "https://public.tableau.com/views/" + v.wb + "/" + v.sheet + "?:embed=y&:showVizHome=no&:display_count=n&:origin=viz_share_link&:toolbar=no";
-  vFrame.style.aspectRatio = v.nw + " / " + v.nh;
+var currentViz = null;
+/* Fit the preview window to the window it's in: full container width,
+   height from that width and the viz's own proportions, capped to a
+   viewport-relative maximum (and floored) so a tall viz never overflows
+   the screen and a wide viz never underfills it. Recomputed on resize. */
+function fitViewer(){
+  if (!currentViz || !vFrame) return;
+  var w = vFrame.clientWidth || (vFrame.parentElement ? vFrame.parentElement.clientWidth : 0);
+  if (!w) return;
+  var isMobile = window.innerWidth <= 760;
+  var naturalH = w * currentViz.nh / currentViz.nw;
+  var maxH = Math.round(window.innerHeight * (isMobile ? 0.72 : 0.82));
+  var minH = isMobile ? 340 : 420;
+  var h = Math.round(Math.max(minH, Math.min(naturalH, maxH)));
   vFrame.style.width = "100%";
+  vFrame.style.height = h + "px";
+  vFrame.style.aspectRatio = "auto";
+}
+var fitRto = null;
+window.addEventListener("resize", function(){ clearTimeout(fitRto); fitRto = setTimeout(fitViewer, 120); });
+window.addEventListener("orientationchange", function(){ setTimeout(fitViewer, 160); });
+function loadViz(v){
+  currentViz = v;
+  var url = "https://public.tableau.com/views/" + v.wb + "/" + v.sheet + "?:embed=y&:showVizHome=no&:display_count=n&:origin=viz_share_link&:toolbar=no";
+  fitViewer();
   vFrame.innerHTML = '<iframe title="' + v.t + '" src="' + url + '" loading="lazy" allowfullscreen scrolling="no" style="width:100%;height:100%;border:0;display:block;overflow:hidden"></iframe>';
+  /* re-fit once the frame has laid out with the new embed in place */
+  requestAnimationFrame(fitViewer);
   vTitle.textContent = v.t;
   vLink.href = "https://public.tableau.com/views/" + v.wb + "/" + v.sheet;
   vLink.hidden = false;
