@@ -157,6 +157,8 @@ section{padding:64px 0;border-bottom:1px solid var(--line)}
 svg.game-art{display:block}
 .controller-art{width:188px;max-width:64%;margin-left:auto;margin-right:auto}
 .ski-art{margin:4px 0 14px}
+.lock-art{width:118px;max-width:42%;margin-left:auto;margin-right:auto}
+.notebook-art{width:150px;max-width:54%;margin-left:auto;margin-right:auto}
 .game-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:14px}
 .game-chip{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.02em;border:1px solid var(--line);padding:7px 10px;border-radius:999px;background:var(--paper);color:var(--ink2)}
 .game-chip b{color:var(--cobalt);font-weight:600}
@@ -406,7 +408,7 @@ html.motion-off h1.name .ch{transform:none;opacity:1}
     <p>Dashboards, code, and life — in one place.</p></div>
 
     <h3 class="subhead reveal" id="bi">Tableau</h3>
-    <p class="subnote reveal">Eleven dashboards on Tableau Public. Pick one to open it in the viewer — filters and tooltips stay live.</p>
+    <p class="subnote reveal">Tableau Public. Pick one to open it in the viewer — filters and tooltips stay live.</p>
     <div class="dash-picker reveal">
       <label for="dashSelect">Choose a dashboard</label>
       <select class="dash-select" id="dashSelect"></select>
@@ -456,9 +458,12 @@ html.motion-off h1.name .ch{transform:none;opacity:1}
         <p style="margin-top:10px">If summer is Long Island — water, heat, and being outside close to home — skiing is its winter counterpart: the season's reason to get out, drive north, and spend the day in the cold with family.</p>
         <div class="game-chips"><span class="game-chip"><b>●</b> Northeast · Winter</span><span class="game-chip">Family trips</span><span class="game-chip">Upstate NY · Vermont · New Hampshire</span></div>
       </div>
-      <div class="life-item tilt reveal"><h3>Privacy-first tinkerer</h3><p>Linux on the laptop, Proton over Google wherever I can. I like owning my stack — the same instinct I bring to data.</p></div>
-      <div class="life-item tilt reveal"><h3>Lab-notebook builder</h3><p>Quant research, agent prototypes, dashboard experiments — test it, log it, keep what survives.</p></div>
-      <div class="life-item tilt reveal d1"><h3>Where I'm headed</h3><p>Director-level data &amp; analytics leadership — bigger scope, a team to build, and systems that outlast any single dashboard.</p></div>
+      <div class="life-item tilt reveal"><h3>Privacy-first tinkerer</h3>
+        <svg class="game-art lock-art" viewBox="0 0 200 118" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M78 54V38a22 22 0 0 1 44 0v16"/><rect x="62" y="54" width="76" height="52" rx="9"/><circle cx="100" cy="76" r="6.5" fill="currentColor" stroke="none"/><path d="M100 82v10"/></svg>
+        <p>Linux on the laptop, Proton over Google wherever I can. I like owning my stack — the same instinct I bring to data.</p></div>
+      <div class="life-item tilt reveal"><h3>Lab-notebook builder</h3>
+        <svg class="game-art notebook-art" viewBox="0 0 200 118" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="58" y="16" width="84" height="86" rx="7"/><path d="M74 16v86" opacity=".55"/><path d="M66 10v10M66 32v10M66 54v10M66 76v10" stroke-width="2.6"/><path d="M86 38h40M86 54h40M86 86h26" opacity=".55"/><path d="M86 74l11-9 9 6 14-12" stroke-width="2.4"/><circle cx="86" cy="74" r="2.6" fill="currentColor" stroke="none"/><circle cx="97" cy="65" r="2.6" fill="currentColor" stroke="none"/><circle cx="106" cy="71" r="2.6" fill="currentColor" stroke="none"/><circle cx="120" cy="59" r="2.6" fill="currentColor" stroke="none"/></svg>
+        <p>Quant research, agent prototypes, dashboard experiments — test it, log it, keep what survives.</p></div>
     </div>
   </div></section>
 
