@@ -298,7 +298,11 @@ body.chat-open{overflow:hidden}
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--paper);color:var(--ink);font:inherit;min-height:48px}
 .contact-form textarea{min-height:104px;resize:vertical}
 .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-#copyStatus{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+#contactStatus{font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:12px;min-height:20px;line-height:1.5}
+#contactStatus.success{color:var(--cobalt)}
+#contactStatus.error{color:#FF9D94}
+.contact-form button[type="submit"]:disabled{opacity:.65;cursor:wait;transform:none}
+.honeypot{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 footer{padding:26px 0 38px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
 .draft-tag{display:inline-block;border:1.5px dashed var(--cobalt);color:var(--cobalt);border-radius:999px;padding:5px 11px;font-weight:600}
 
@@ -487,21 +491,24 @@ html.motion-off h1.name .ch{transform:none;opacity:1}
         <p><a href="mailto:tylerjrogers.data@gmail.com">tylerjrogers.data@gmail.com</a><br><a href="https://www.linkedin.com/in/tyler-data/" target="_blank" rel="noopener">LinkedIn — tyler-data ↗</a></p>
         <p class="mono" style="font-size:12px">Based in NYC · Eastern Time · Replies personally</p>
       </div>
-      <form class="contact-form" id="contactForm">
+      <form class="contact-form" id="contactForm" novalidate>
         <label for="fName">Your name</label>
-        <input id="fName" type="text" placeholder="e.g. Alex from Acme" autocomplete="name">
+        <input id="fName" type="text" placeholder="e.g. Alex from Acme" autocomplete="name" required>
+        <label for="fEmail">Your email</label>
+        <input id="fEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
         <label for="fType">What's this about?</label>
         <select id="fType">
           <option>Kona Labs Consulting</option><option>Job Opportunity</option><option>Just Saying Hello</option><option>Other</option>
         </select>
         <label for="fMsg">Message</label>
-        <textarea id="fMsg" placeholder="What are you trying to build, fix, or automate?"></textarea>
+        <textarea id="fMsg" placeholder="What are you trying to build, fix, or automate?" required></textarea>
+        <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-actions">
-          <button type="submit" class="btn light primary magnetic">Draft + copy message</button>
+          <button type="submit" class="btn light primary magnetic" id="contactSubmit">Send message</button>
           <button type="button" class="btn light magnetic" id="clearBtn">Clear</button>
         </div>
-        <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Drafts and copies your message — nothing is sent from this page.</p>
-        <p id="copyStatus" role="status"></p>
+        <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Messages go straight to Tyler's inbox.</p>
+        <p id="contactStatus" role="status" aria-live="polite"></p>
       </form>
     </div>
     <footer>
@@ -1155,19 +1162,78 @@ document.getElementById("chatClose").addEventListener("click", function(){ setPa
 document.getElementById("chatResumeLink").addEventListener("click", function(){ setPanel(false); });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape" && chatOpen) setPanel(false); });
 
-/* Contact draft + copy */
-var form = document.getElementById("contactForm"), cStatus = document.getElementById("copyStatus");
+/* Contact — real submit via FormSubmit AJAX (no redirect, no page leave) */
+var form = document.getElementById("contactForm"), cStatus = document.getElementById("contactStatus");
+var contactSubmit = document.getElementById("contactSubmit");
+var contactSubmitLabel = contactSubmit ? contactSubmit.textContent : "Send message";
+function setContactStatus(text, kind){
+  if (!cStatus) return;
+  cStatus.textContent = text || "";
+  cStatus.className = kind || "";
+}
 form.addEventListener("submit", function(e){
   e.preventDefault();
-  var name = document.getElementById("fName").value.trim() || "(your name)";
-  var type = document.getElementById("fType").value;
-  var msg = document.getElementById("fMsg").value.trim() || "(tell Tyler what you're building)";
-  var text = "Hi Tyler — I'm " + name + ".\n\nRe: " + type + "\n\n" + msg + "\n\n— Sent from your personal site";
-  function done(){ cStatus.textContent = "✓ Draft copied — paste it into email or LinkedIn to send."; }
-  function fallback(){ var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(err){ cStatus.textContent = "Copy failed — your draft is: " + text; } document.body.removeChild(ta); }
-  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(fallback); } else { fallback(); }
+  var nameEl = document.getElementById("fName");
+  var emailEl = document.getElementById("fEmail");
+  var typeEl = document.getElementById("fType");
+  var msgEl = document.getElementById("fMsg");
+  var name = nameEl.value.trim();
+  var email = emailEl.value.trim();
+  var type = typeEl.value;
+  var msg = msgEl.value.trim();
+  if (!name){
+    setContactStatus("Please add your name so Tyler knows who this is from.", "error");
+    nameEl.focus();
+    return;
+  }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setContactStatus("Please add a valid email so Tyler can reply.", "error");
+    emailEl.focus();
+    return;
+  }
+  if (!msg){
+    setContactStatus("Please add a message before sending.", "error");
+    msgEl.focus();
+    return;
+  }
+  if (contactSubmit){
+    contactSubmit.disabled = true;
+    contactSubmit.textContent = "Sending…";
+  }
+  setContactStatus("", "");
+  fetch("https://formsubmit.co/ajax/tyler-data@pm.me", {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify({
+      name: name,
+      email: email,
+      _replyto: email,
+      _subject: type,
+      message: msg,
+      _honey: "",
+      _captcha: "false",
+      _template: "table"
+    })
+  }).then(function(r){
+    return r.json().catch(function(){ return null; }).then(function(data){
+      var ok = r.ok && data && (data.success === "true" || data.success === true);
+      if (ok){
+        setContactStatus("Message sent — thanks for reaching out. Tyler will get back to you.", "success");
+        form.reset();
+      } else {
+        setContactStatus("That didn't go through — please try again, or email tylerjrogers.data@gmail.com directly.", "error");
+      }
+    });
+  }).catch(function(){
+    setContactStatus("That didn't go through — please try again, or email tylerjrogers.data@gmail.com directly.", "error");
+  }).then(function(){
+    if (contactSubmit){
+      contactSubmit.disabled = false;
+      contactSubmit.textContent = contactSubmitLabel;
+    }
+  });
 });
-document.getElementById("clearBtn").addEventListener("click", function(){ form.reset(); cStatus.textContent = ""; });
+document.getElementById("clearBtn").addEventListener("click", function(){ form.reset(); setContactStatus("", ""); if (contactSubmit){ contactSubmit.disabled = false; contactSubmit.textContent = contactSubmitLabel; } });
 
 /* nav active state */
 var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
