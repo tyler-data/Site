@@ -1,14 +1,21 @@
-// Resume Assistant proxy — Cloudflare Worker
+// Resume Assistant proxy — Cloudflare Worker (PASSWORD-ONLY build)
 // Sits between Tyler's GitHub Pages site and OpenRouter so the API key
-// never appears in the public website source.
+// never appears in the public website source. The chat password is also
+// checked HERE, server-side: the site ships no password at all.
 //
 // Setup (Cloudflare dashboard):
 //   1. Create a Worker, replace its code with this file, Deploy.
-//   2. Worker -> Settings -> Variables and Secrets -> Add:
-//        Name:  OPENROUTER_API_KEY   (type: Secret)
-//        Value: the dedicated OpenRouter key created for this website.
+//   2. Worker -> Settings -> Variables and Secrets -> Add these Secrets:
+//        OPENROUTER_API_KEY — the OpenRouter key for this website.
+//        PASSWORD_HASH      — SHA-256 hex of the chat password (Muse computes it).
+//      That's it — no token secret, no session signing.
 //   3. Tell Muse the Worker URL (https://<name>.<subdomain>.workers.dev)
 //      and the site gets wired to it.
+//
+// Flow (password only): the site POSTs {password, messages} on every chat
+// request; the Worker hashes the password and compares it to PASSWORD_HASH
+// before calling OpenRouter. A gate check is POST {password, authOnly:true}
+// (or POST /auth {password}) -> {ok:true}.
 
 const ALLOWED_ORIGIN = "https://tyler-data.github.io";
 // Free models rotate in/out of OpenRouter's catalog without notice, so the
@@ -30,21 +37,21 @@ Email: tylerjrogers.data@gmail.com. LinkedIn: linkedin.com/in/tyler-data.
 About 8 years in data operations, business intelligence, and analytics.
 
 EXPERIENCE
-- Omnicom Media Group (OMD) — Manager, Data Operations (Sep 2026 - Present). Data operations
-  leadership for media data: pipelines, reporting quality, and BI delivery.
-- Kona Labs — Principal Consultant (Oct 2025 - Present). Consulting on LLM deployment,
-  analytics, and branding. Projects: a real estate investment portfolio dashboard (Power BI,
-  automated pipelines from a vendor system (Yardi) into SQL Server) and a GenAI social media
-  content workflow (custom LLM staging product imagery into generated environments; delivered
-  to the CMO).
-- Datana — Senior Data Engineer (Jul 2026 - Aug 2026).
-- First American Title — Senior Business Systems Analyst (Jun 2025 - Oct 2025). Corporate BSA
-  work: requirements, systems analysis, and data-driven process improvement.
-- Solvenna — Senior Consultant (Jul 2022 - Jun 2025). Client BI and data consulting, including
-  Microsoft Fabric and Azure work.
-- Henry Schein — Data Analyst (Oct 2021 - Jul 2022).
-- RE/MAX Sparrow Realty — (May 2020 - Oct 2021). Real estate data and operations.
-- Bespoke Real Estate — (Aug 2018 - May 2020).
+- Omnicom Media Group (OMD) — Manager, Data Operations (Sep 2026 - Present). Full-time. Data
+  operations leadership for media data: pipelines, reporting quality, and BI delivery.
+- Kona Labs — Principal Consultant (Oct 2025 - Present). Self-employed. Consulting on LLM
+  deployment, analytics, and branding. Projects: a real estate investment portfolio dashboard
+  (Power BI, automated pipelines from a vendor system (Yardi) into SQL Server) and a GenAI
+  social media content workflow (custom LLM staging product imagery into generated
+  environments; delivered to the CMO).
+- Datana — Senior Data Engineer (Jul 2026 - Aug 2026). Contract role.
+- First American Title — Senior Business Systems Analyst (Jun 2025 - Oct 2025). Full-time.
+  Corporate BSA work: requirements, systems analysis, and data-driven process improvement.
+- Solvenna — Senior Consultant (Jul 2022 - Jun 2025). Full-time. Client BI and data consulting,
+  including Microsoft Fabric and Azure work.
+- Henry Schein — Data Analyst (Oct 2021 - Jul 2022). Full-time.
+- RE/MAX Sparrow Realty — (May 2020 - Oct 2021). Full-time. Real estate data and operations.
+- Bespoke Real Estate — (Aug 2018 - May 2020). Full-time.
 
 EDUCATION
 - St. Joseph's College — BS Business Administration, emphasis in Economics.
@@ -94,6 +101,25 @@ function corsHeaders(origin) {
   };
 }
 
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function passwordOk(env, candidate) {
+  const pw = typeof candidate === "string" ? candidate.slice(0, 200) : "";
+  if (!pw) return false;
+  const candidateHash = await sha256Hex(pw);
+  return timingSafeEqual(candidateHash, env.PASSWORD_HASH.toLowerCase());
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -108,9 +134,9 @@ export default {
     }
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (throttled(ip)) {
-      return new Response(JSON.stringify({ error: "Too many questions — give it a minute." }), { status: 429, headers });
+      return new Response(JSON.stringify({ error: "Too many requests — give it a minute." }), { status: 429, headers });
     }
-    if (!env.OPENROUTER_API_KEY) {
+    if (!env.OPENROUTER_API_KEY || !env.PASSWORD_HASH) {
       return new Response(JSON.stringify({ error: "Assistant is not configured yet." }), { status: 500, headers });
     }
 
@@ -121,6 +147,18 @@ export default {
       return new Response(JSON.stringify({ error: "Bad request" }), { status: 400, headers });
     }
 
+    // --- Password check (every request carries the password) ---
+    if (!(await passwordOk(env, body.password))) {
+      return new Response(JSON.stringify({ error: "That password did not match. Try again." }), { status: 401, headers });
+    }
+
+    // --- Gate check only: POST /auth or {authOnly:true} -> {ok:true} ---
+    const url = new URL(request.url);
+    if (url.pathname === "/auth" || body.authOnly === true) {
+      return new Response(JSON.stringify({ ok: true }), { headers });
+    }
+
+    // --- Chat: password already verified above ---
     const history = Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY) : [];
     const messages = [
       { role: "system", content: SYSTEM_PROMPT },
